@@ -1,0 +1,17 @@
+# Serviços locais do 7Vid Server: `docker compose up -d` (PostgreSQL e RabbitMQ com painel em http://localhost:15672).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sevenvid
+      POSTGRES_PASSWORD: sevenvid
+      POSTGRES_DB: sevenvid
+    ports: ["5432:5432"]
+    volumes: [postgres:/var/lib/postgresql/data]
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+volumes:
+  postgres:
+  rabbitmq:

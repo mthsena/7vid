@@ -17,6 +17,9 @@ htmlcov/
 # .claude/rules/production.md. Pertence ao operador e aos canais; licenças de terceiros podem proibir redistribuição.
 production/
 
+# --- 7Vid Server: dados de produção locais ---
+server-data/
+
 # --- Claude Code (configurações pessoais) ---
 .claude/settings.local.json
 

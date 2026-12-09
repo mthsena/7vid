@@ -1,0 +1,82 @@
+{
+  "notes": "Modelos prontos de legenda (brief.subtitles.preset) e de capa (brief.thumbnail_style.preset). Cada style usa só campos de aparência do schema do brief e é validado contra ele; no brief, o campo informado vence o modelo e o modelo vence o padrão do schema. label e description servem à conversa e à tela de escolha.",
+  "subtitles": {
+    "classic": {
+      "label": "Clássica",
+      "description": "Frase inteira embaixo, branca com contorno e sombra. Padrão de TV, YouTube e vídeos longos.",
+      "style": {"font": "Inter", "size": "medium", "bold": false, "uppercase": false, "max_words": null, "animation": "none",
+                "box": false, "outline": true, "shadow": true, "primary": "#FFFFFF", "position": "bottom", "highlight": "none"}
+    },
+    "band": {
+      "label": "Faixa",
+      "description": "Frase sobre faixa escura semitransparente. Máxima leitura em aulas, tutoriais e institucionais com fundo claro ou movimentado.",
+      "style": {"font": "Inter", "size": "medium", "bold": false, "uppercase": false, "max_words": null, "animation": "fade",
+                "box": true, "outline": false, "shadow": false, "primary": "#FFFFFF", "position": "bottom", "highlight": "none"}
+    },
+    "impact": {
+      "label": "Impacto",
+      "description": "Poucas palavras grandes em negrito e maiúsculas no centro, palavra-chave colorida. Estilo de Reels, Shorts e TikTok.",
+      "style": {"font": "Montserrat", "size": "large", "bold": true, "uppercase": true, "max_words": 3, "animation": "none",
+                "box": false, "outline": true, "shadow": true, "primary": "#FFFFFF", "accent": "#FDE047", "highlight_style": "color",
+                "position": "center", "highlight": "auto"}
+    },
+    "karaoke": {
+      "label": "Karaokê",
+      "description": "Bloco curto em que a palavra falada ganha uma caixa colorida. Vídeos verticais de criador e anúncios.",
+      "style": {"font": "Poppins", "size": "large", "bold": true, "uppercase": true, "max_words": 4, "animation": "karaoke",
+                "box": false, "outline": true, "shadow": true, "primary": "#FFFFFF", "accent": "#8B5CF6", "highlight_style": "box",
+                "position": "center", "highlight": "auto"}
+    },
+    "word": {
+      "label": "Palavra por palavra",
+      "description": "Uma palavra por vez, bem grande no centro. Ritmo acelerado para ganchos e vídeos curtos.",
+      "style": {"font": "Bebas Neue", "size": "xlarge", "bold": false, "uppercase": true, "max_words": 1, "animation": "none",
+                "box": false, "outline": true, "shadow": true, "primary": "#FFFFFF", "accent": "#FDE047", "highlight_style": "color",
+                "position": "center", "highlight": "auto"}
+    },
+    "cinematic": {
+      "label": "Cinema",
+      "description": "Letra pequena e discreta com entrada suave e sombra. Documentários, trailers e vídeos de marca.",
+      "style": {"font": "Montserrat", "size": "small", "bold": true, "uppercase": true, "max_words": null, "animation": "fade",
+                "box": false, "outline": false, "shadow": true, "primary": "#FFFFFF", "position": "bottom", "highlight": "none"}
+    }
+  },
+  "thumbnail": {
+    "bold": {
+      "label": "Impacto",
+      "description": "Texto curto enorme em maiúsculas, palavra-chave amarela. O formato mais comum no YouTube.",
+      "style": {"font": "Anton", "uppercase": true, "size": "xlarge", "position": "bottom_left", "primary": "#FFFFFF",
+                "accent": "#FDE047", "highlight_style": "color"}
+    },
+    "boxed": {
+      "label": "Caixa de destaque",
+      "description": "Palavra-chave sobre caixa vermelha, resto branco. Tutoriais, listas e comparações.",
+      "style": {"font": "Poppins", "uppercase": true, "size": "large", "position": "bottom_left", "primary": "#FFFFFF",
+                "accent": "#EF4444", "highlight_style": "box"}
+    },
+    "side": {
+      "label": "Texto ao lado",
+      "description": "Bloco de texto num canto superior, deixando o rosto ou o produto livre no lado oposto. Vlogs, reações e reviews.",
+      "style": {"font": "Bebas Neue", "uppercase": true, "size": "xlarge", "position": "top_left", "primary": "#FFFFFF",
+                "accent": "auto", "highlight_style": "color"}
+    },
+    "headline": {
+      "label": "Manchete",
+      "description": "Título no topo em fonte condensada com destaque em caixa. Notícias, análises e curiosidades.",
+      "style": {"font": "Oswald", "uppercase": true, "size": "large", "position": "top", "primary": "#FFFFFF",
+                "accent": "#FDE047", "highlight_style": "box"}
+    },
+    "center": {
+      "label": "Centro",
+      "description": "Poucas palavras grandes no centro, cor de destaque tirada da imagem. Anúncios, promoções e chamadas.",
+      "style": {"font": "Anton", "uppercase": true, "size": "xlarge", "position": "center", "primary": "#FFFFFF",
+                "accent": "auto", "highlight_style": "color"}
+    },
+    "clean": {
+      "label": "Minimalista",
+      "description": "Texto médio sem maiúsculas, embaixo, cor de destaque da imagem. Marcas, cursos e conteúdo premium.",
+      "style": {"font": "Inter", "uppercase": false, "size": "medium", "position": "bottom", "primary": "#FFFFFF",
+                "accent": "auto", "highlight_style": "color"}
+    }
+  }
+}

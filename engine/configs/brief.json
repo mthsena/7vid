@@ -45,6 +45,11 @@
       "default": "motion",
       "description": "static: imagens paradas; motion: imagens com movimento local; hybrid: imagens e clipes; animated: predominância temporal de clipes."
     },
+    "narration_text": {
+      "description": "Texto da narração enviado pelo usuário. null = o roteiro escreve a narração a partir do tema e do prompt do canal; texto = a narração usa exatamente esse texto (distribuído pelas cenas, na ordem) e o vídeo se adapta a ela. A narração é sempre sintetizada pela IA.",
+      "anyOf": [{"type": "string", "minLength": 1, "pattern": "\\S"}, {"type": "null"}],
+      "default": null
+    },
     "voices": {
       "description": "voice_id das vozes do provedor (ElevenLabs), escolhidas na biblioteca pelo idioma com a amostra gratuita. null = escolher; [] = sem fala e sem legendas de fala.",
       "anyOf": [
@@ -70,7 +75,17 @@
         "burn_in": {
           "type": "boolean",
           "default": true,
-          "description": "true: legenda gravada no vídeo, sem arquivo à parte; false: arquivo no formato de formats.subtitle."
+          "description": "Gravar a legenda no vídeo."
+        },
+        "file": {
+          "type": "boolean",
+          "default": true,
+          "description": "Exportar a legenda em arquivo à parte (outputs/), no formato de formats.subtitle. Com legenda ligada, burn_in ou file precisa ser true."
+        },
+        "preset": {
+          "anyOf": [{"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, {"type": "null"}],
+          "default": null,
+          "description": "Modelo de aparência de configs/presets.json (subtitles). Os campos informados aqui vencem o modelo; o modelo vence os padrões. null = sem modelo."
         },
         "highlight": {
           "enum": ["auto", "action", "emotion", "concept", "evidence", "persuasion", "none"],
@@ -109,7 +124,7 @@
       },
       "additionalProperties": false,
       "default": {},
-      "description": "Legendas: aparência escolhida na conversa (fonte, tamanho, cores, posição, palavras por vez, animação, faixa, destaque, contorno e sombra). Arquivo SRT/VTT não tem aparência: usa os padrões."
+      "description": "Legendas: gravar no vídeo e/ou exportar arquivo; aparência por modelo (preset) e/ou campo a campo (fonte, tamanho, cores, posição, palavras por vez, animação, faixa, destaque, contorno e sombra). Arquivo SRT/VTT não tem aparência: usa os padrões."
     },
     "formats": {
       "type": "object",
@@ -119,7 +134,7 @@
         "subtitle": {
           "enum": ["srt", "ass", "vtt"],
           "default": "srt",
-          "description": "Formato do arquivo de legenda, exportado sempre que há legenda, gravada no vídeo ou não."
+          "description": "Formato do arquivo de legenda, quando subtitles.file."
         }
       },
       "additionalProperties": false,
@@ -161,6 +176,11 @@
     "thumbnail_style": {
       "type": "object",
       "properties": {
+        "preset": {
+          "anyOf": [{"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, {"type": "null"}],
+          "default": null,
+          "description": "Modelo do texto da capa de configs/presets.json (thumbnail). Os campos informados aqui vencem o modelo; o modelo vence os padrões. null = sem modelo."
+        },
         "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio", "default": "16:9"},
         "primary": {"$ref": "common.json#/$defs/color", "default": "#FFFFFF", "description": "Cor do texto."},
         "accent": {"$ref": "common.json#/$defs/accent", "default": "#FDE047", "description": "Cor do destaque; auto = cor vívida da própria imagem da capa."},

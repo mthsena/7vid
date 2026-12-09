@@ -155,11 +155,13 @@ def subtitle_contents(p,b,a,burned=False):
     return {'srt':'\n'.join(srt),'vtt':'\n'.join(vtt),'ass':ass_document(w,h,styles,events)}
 
 def subtitles(p,b,a):
-    # Sempre o arquivo de legenda em outputs/, no formato pedido; gravada no vídeo, também o .ass de trabalho em caches/, que é devolvido.
-    ext=b['formats']['subtitle']
-    out=p/'outputs'/f'subtitles.{ext}'
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(subtitle_contents(p,b,a)[ext],encoding='utf8')
+    # Arquivo de legenda em outputs/ no formato pedido (subtitles.file); gravada no vídeo, o .ass de trabalho em caches/, que é devolvido.
+    out=None
+    if sidecar(b):
+        ext=b['formats']['subtitle']
+        out=p/'outputs'/f'subtitles.{ext}'
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(subtitle_contents(p,b,a)[ext],encoding='utf8')
     if b['subtitles']['burn_in']:
         out=p/'caches'/'subtitles.ass'
         out.parent.mkdir(exist_ok=True)
@@ -545,8 +547,8 @@ def credit_text(b,a,cat):
 
 
 def sidecar(b):
-    # Com legenda, o arquivo à parte sai sempre, gravada ou não no vídeo.
-    return b['subtitles']['enabled']
+    # Arquivo de legenda à parte: escolha do usuário (subtitles.file), gravada ou não no vídeo.
+    return b['subtitles']['enabled'] and b['subtitles']['file']
 
 def expected(p,b):
     from .production import require

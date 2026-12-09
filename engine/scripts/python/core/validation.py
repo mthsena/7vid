@@ -129,6 +129,20 @@ def validate_operation(p,b,a,o):
                            b['aspect_ratio'])==(b['thumbnail_style']['aspect_ratio'] if kind=='thumbnail' else b['aspect_ratio']),
                 'Proporção da geração difere do plano')
 
+def narration_tokens(a):
+    """Palavras normalizadas da narração na ordem do roteiro, com cada trecho de display trocado pela forma exibida."""
+    from .timeline import normalized_text
+    out=[]
+    for sc in a['scenes']:
+        for n in sc['narration']:
+            tokens=[x for x in (normalized_text(w) for w in n['text'].split()) if x]
+            for spoken,shown in n.get('display',{}).items():
+                t=[x for x in (normalized_text(w) for w in spoken.split()) if x]
+                i=next((i for i in range(len(tokens)-len(t)+1) if tokens[i:i+len(t)]==t),None) if t else None
+                if i is not None: tokens[i:i+len(t)]=[x for x in (normalized_text(w) for w in shown.split()) if x]
+            out+=tokens
+    return out
+
 def checkplan(p,b,a,cat):
     from .assets import checkassets, used, validate_license
     from .budget import operation_hash
@@ -209,6 +223,11 @@ def checkplan(p,b,a,cat):
     require(len(speech)==len(set(speech)),'IDs de fala repetidos')
     require(set(b['voices'])=={n['voice'] for sc in a['scenes'] for n in sc['narration']},
             'Vozes selecionadas precisam corresponder às falas')
+    if b['narration_text'] is not None:
+        written=[normalized_text(x) for x in b['narration_text'].split()]
+        require(narration_tokens(a)==[x for x in written if x],
+                'Narração difere do texto enviado (brief.narration_text): distribua o texto, na ordem e sem mudar palavras, '
+                'pelas falas das cenas; números e siglas falados por extenso vão em display')
     total=timeline(a)[1]
     last=0
     require(b['subtitles']['enabled'] or not a['captions'],'Legendas desativadas: captions deve estar vazio')

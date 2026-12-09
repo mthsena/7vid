@@ -209,13 +209,14 @@ def speech_words(raw):
     require(words,'--words sem palavras')
     return words
 
-def catalog_entry(d,source,rec=None,acquisition=None,license=None,speech_id=None,words=None):
+def catalog_entry(d,source,rec=None,acquisition=None,license=None,words=None):
     """Ficha de catálogo do arquivo a admitir, com o que o plano e o registro da operação já sabem.
 
     Os dados do arquivo (bytes, sha256, size, duration_s) entram depois da admissão.
     """
     from .production import config, require
     entry={'source':source}
+    speech_id=None
     if source=='ai':
         op=rec['operation']
         provider=config('models')['provider']
@@ -230,7 +231,6 @@ def catalog_entry(d,source,rec=None,acquisition=None,license=None,speech_id=None
         speech=[n for sc in d.get('plan',{}).get('scenes',[]) for n in sc['narration'] if n['id']==speech_id]
         require(speech,f'Fala {speech_id} não está no roteiro')
         entry['voice']=speech[0]['voice']
-        if source!='ai': entry['speech_text']=speech[0]['text']
     if words is not None: entry['words']=speech_words(words)
     return entry
 

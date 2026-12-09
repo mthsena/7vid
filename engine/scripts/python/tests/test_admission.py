@@ -3,7 +3,7 @@ import contextlib, io, json, sys, tempfile, unittest, urllib.request
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core import assets, cli, production, rendering
+from core import assets, cli, production, rendering, validation
 import isolation  # noqa: F401  vinhetas reais fora dos testes
 from core import production as storage
 from core.provider import effective_operation
@@ -46,19 +46,34 @@ class Admission(unittest.TestCase):
         self.assertRaisesRegex(ValueError,'já admitido',self.vid,'import','--file',str(img),'--path','assets/images/ref.png')
         assets.checkassets(self.p,self.contract()['assets'])
 
-    def test_import_speech_with_words(self):
+    def test_speech_only_from_ai(self):
+        # Narração é sempre sintetizada: import de fala com tempos é recusado; o fetch de IA cataloga voz e tempos da operação.
         d=self.with_plan(voices=['aline']); d['plan']['scenes'][0]['narration']=[{'id':'n','voice':'aline','text':'Olá mundo'}]
         production.write(self.p/'production.json',d)
         wav=self.media('fala.wav','sine=frequency=440:sample_rate=48000','-t',1)
         words=[{'text':'Olá','type':'word','start':0,'end':.4},{'text':' ','type':'spacing','start':.4,'end':.5},
                {'text':'mundo','type':'word','start':.5,'end':.9}]
-        self.assertRaisesRegex(ValueError,'não está no roteiro',self.vid,'import','--file',str(wav),'--path','assets/audios/fala.wav',
-                               '--source','local','--speech-id','outra')
-        self.assertFalse((self.p/'assets/audios/fala.wav').exists())  # nada entra se a ficha não fecha
-        self.vid('import','--file',str(wav),'--path','assets/audios/fala.wav','--source','local','--speech-id','n','--words',json.dumps(words))
-        e=self.entry('assets/audios/fala.wav')
-        self.assertEqual((e['voice'],e['speech_text']),('aline','Olá mundo'))
+        self.assertRaisesRegex(SystemExit,'2',self.vid,'import','--file',str(wav),'--path','assets/audios/x.wav','--speech-id','n')
+        self.assertRaisesRegex(ValueError,'nunca importada',self.vid,'import','--file',str(wav),'--path','assets/audios/x.wav',
+                               '--words',json.dumps(words))
+        self.assertFalse((self.p/'assets/audios/x.wav').exists())
+        op={'id':'voice-n','kind':'voice','target':'assets/audios/fala.mp3',
+            'parameters':{'speech_id':'n','voice_id':'aline','text':'Olá mundo','locale':'pt-BR','generations_count':1}}
+        s=production.state(self.p)
+        s['operations']['voice-n']={'status':'settled','operation':effective_operation(op),'credits':5,'remote_id':'gen-v',
+                                    'at':'2026-12-05T10:00:00+00:00','settled_at':'2026-12-05T10:01:00+00:00'}
+        production.save(self.p,s)
+        fake=FakeOpener(wav.read_bytes())
+        with patch.object(assets,'opener',return_value=fake):
+            self.vid('fetch','--url','https://example.invalid/fala.mp3','--path','assets/audios/fala.mp3','--operation','voice-n',
+                     '--remote-id','gen-v','--words',json.dumps(words))
+        e=self.entry('assets/audios/fala.mp3')
+        self.assertEqual((e['source'],e['voice'],e['operation']),('ai','aline','voice-n'))
         self.assertEqual(e['words'],[{'text':'Olá','start':0,'end':.4},{'text':'mundo','start':.5,'end':.9}])
+        self.assertNotIn('speech_text',e)
+        bad={**e,'source':'local'}
+        for k in ('provider','model','operation','generation_id','generated_at'): bad.pop(k)
+        self.assertRaisesRegex(ValueError,'source',validation.validate,'assets',{'images':[],'videos':[],'audios':[bad]})
 
     def test_fetch_ai_catalogs_from_ledger(self):
         self.with_plan()

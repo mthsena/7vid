@@ -131,10 +131,34 @@ def defaults(node,data,path=''):
         if isinstance(data.get(k),dict) and 'properties' in sub: applied+=defaults(sub,data[k],path+k+'.')
     return applied
 
+PRESETS={'subtitles':'subtitles','thumbnail_style':'thumbnail'}  # campo do brief → grupo de configs/presets.json
+
+def presets():
+    """Modelos de legenda e capa (configs/presets.json), validados pelo próprio schema, que reaproveita as definições do brief."""
+    import jsonschema
+    data=config('presets')
+    errors=list(jsonschema.Draft202012Validator(config('presets.schema'),registry=schemas()).iter_errors(data))
+    require(not errors,'configs/presets.json inválido — '+'; '.join(e.message for e in errors[:3]))
+    return data
+
 def briefdefaults(b):
-    # Padrões do schema + regra combinada: sem fala (voices vazio) e legenda não pedida = legenda desligada.
-    applied=defaults(schema('brief'),b)
-    if b['voices']==[] and 'subtitles.enabled' in applied: b['subtitles']['enabled']=False
+    # Modelo escolhido (o que o brief informa vence o modelo) + padrões do schema + regras combinadas do brief.
+    applied=[]
+    for field,group in PRESETS.items():
+        name=(b.get(field) or {}).get('preset')
+        if not name: continue
+        models=presets()[group]
+        require(name in models,f'Modelo desconhecido em {field}.preset: {name} (opções: {", ".join(models)})')
+        for k,v in models[name]['style'].items():
+            if k not in b[field]:
+                b[field][k]=copy.deepcopy(v)
+                applied.append(f'{field}.{k} (modelo {name})')
+    applied+=defaults(schema('brief'),b)
+    if b['voices']==[] and 'subtitles.enabled' in applied: b['subtitles']['enabled']=False  # sem fala e legenda não pedida
+    sub=b['subtitles']
+    require(not sub['enabled'] or sub['burn_in'] or sub['file'],
+            'Legenda ligada sem destino: grave no vídeo (burn_in) e/ou exporte o arquivo (file), ou desligue (enabled false)')
+    require(b['narration_text'] is None or b['voices']!=[],'Texto de narração exige fala: voices não pode ser []')
     return applied
 
 def production(p):

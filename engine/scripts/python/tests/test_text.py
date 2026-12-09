@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core import production, rendering, timeline, validation
 import isolation  # noqa: F401  vinhetas reais fora dos testes
+from provider_fixture import ai_speech
 
 FIXTURE=Path(__file__).resolve().parent/'fixtures/production.json'
 WORDS=[('Você',0,.3),('sabia',.32,.7),('que',.72,.85),('o',.87,.95),('café',.97,1.4),('é',1.42,1.5),('uma',1.52,1.7),('semente?',1.72,2.4)]
@@ -32,8 +33,8 @@ class Text(unittest.TestCase):
         f.parent.mkdir(parents=True,exist_ok=True)
         if not f.exists(): production.execff('-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t',3.5,f)
         words=[{'text':t,'start':s+(gap if i>3 else 0),'end':e+(gap if i>3 else 0)} for i,(t,s,e) in enumerate(WORDS)]
-        self.cat['audios']=[{'path':'assets/audios/voz.wav','source':'local','license':'synthetic','sha256':production.filehash(f),
-                             'voice':'aline','speech_text':' '.join(w['text'] for w in words),'words':words}]
+        self.cat['audios']=[{'path':'assets/audios/voz.wav','sha256':production.filehash(f),'words':words}]
+        ai_speech(self.cat['audios'][0],'fala','aline',' '.join(w['text'] for w in words),self.b['language'])
         self.a['scenes'][0]['narration']=[{'id':'fala','voice':'aline','text':' '.join(w['text'] for w in words)}]
         self.a['soundtrack']=[{'path':'assets/audios/voz.wav','role':'narration','speech_id':'fala','scene_id':'001','start':0,'volume':1}]
         self.a['captions']=timeline.sync_captions(self.p,self.b,self.a,self.cat)

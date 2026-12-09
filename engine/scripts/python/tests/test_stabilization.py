@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core import approvals, assets, budget, production, rendering, timeline, validation
 import isolation  # noqa: F401  vinhetas reais fora dos testes
 
-from provider_fixture import node_for
+from provider_fixture import ai_speech, node_for
 class Stabilization(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.p=Path(self.tmp.name)
@@ -24,7 +24,7 @@ class Stabilization(unittest.TestCase):
     def quote(self,ops=()):
         q=self.d['quote']; q['items']=[{'id':o['id'],'credits':10,'evidence':'synthetic','operation_hash':budget.operation_hash(o),'provider_node':node_for(o)} for o in ops];return q
     def approve(self,ops=()):
-        q=self.quote(ops); approval=budget.quote_budget(q,self.b,self.a,cat=self.cat); s={'operations':{},'script_approval':approvals.planhash(self.b,self.a),'budget':approval,'budget_approval':production.digest(approval)}; production.save(self.p,s);return s
+        q=self.quote(ops); approval=budget.quote_budget(q,self.b,self.a,cat=self.cat); s={'operations':dict(getattr(self,'ops',{})),'script_approval':approvals.planhash(self.b,self.a),'budget':approval,'budget_approval':production.digest(approval)}; production.save(self.p,s);return s
     def acquisition(self,path='assets/images/scene_001.png',cost=99):
         return {'path':path,'url':'https://example.invalid/image.png','license':'synthetic','author':'test','cost_brl':cost,'permitted_uses':['all']}
     def test_missing_resource(self):
@@ -103,7 +103,7 @@ class Stabilization(unittest.TestCase):
         self.seed();self.a['visual_bible']=[{'id':'ref','description':'test','references':['assets/images/ref.png']}];self.a['operations']=[{'id':'ref','kind':'reference','target':'assets/images/ref.png','parameters':{'prompt':'ref','resolution':'1K','aspect_ratio':'16:9','generations_count':1}}]
         with self.assertRaisesRegex(ValueError,'Referência paga sem uso'):validation.checkplan(self.p,self.b,self.a,self.cat)
     def spoken(self):
-        self.seed();self.b['voices']=['aline'];self.b['subtitles']['enabled']=True;self.b['subtitles']['highlight']='action';f=self.p/'assets/audios/voice.wav';f.parent.mkdir();production.execff('-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t',1,f);self.cat['audios']=[{'path':'assets/audios/voice.wav','source':'local','license':'synthetic','sha256':production.filehash(f),'voice':'aline','speech_text':'Faça agora','words':[{'text':'Faça','start':0,'end':.4},{'text':'agora','start':.5,'end':.95}]}];self.a['scenes'][0]['narration']=[{'id':'fala','voice':'aline','text':'Faça agora'}];self.a['soundtrack']=[{'path':'assets/audios/voice.wav','role':'narration','speech_id':'fala','scene_id':'001','start':0,'volume':1}];self.a['captions']=timeline.sync_captions(self.p,self.b,self.a,self.cat)
+        self.seed();self.b['voices']=['aline'];self.b['subtitles']['enabled']=True;self.b['subtitles']['highlight']='action';f=self.p/'assets/audios/voice.wav';f.parent.mkdir();production.execff('-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t',1,f);self.cat['audios']=[{'path':'assets/audios/voice.wav','sha256':production.filehash(f),'words':[{'text':'Faça','start':0,'end':.4},{'text':'agora','start':.5,'end':.95}]}];self.ops=ai_speech(self.cat['audios'][0],'fala','aline','Faça agora',self.b['language'],self.p);self.a['scenes'][0]['narration']=[{'id':'fala','voice':'aline','text':'Faça agora'}];self.a['soundtrack']=[{'path':'assets/audios/voice.wav','role':'narration','speech_id':'fala','scene_id':'001','start':0,'volume':1}];self.a['captions']=timeline.sync_captions(self.p,self.b,self.a,self.cat)
     def test_semantic_review_invalidated(self):
         self.spoken();s=self.approve();s['storyboard_approval']=approvals.storyboard_hash(self.p,self.b,self.a);production.save(self.p,s)
         with self.assertRaisesRegex(ValueError,'Revise os destaques'):validation.prerender(self.p,self.b,self.a,self.cat)

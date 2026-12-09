@@ -60,7 +60,8 @@ def docs(p,b,a):
     sub=b['subtitles']
     dur=f'até {b["duration_seconds"]} s' if b['duration_seconds'] else 'duração livre'
     leg=('sem legendas' if not sub['enabled'] else
-         ('legendas gravadas no vídeo e ' if sub['burn_in'] else 'legendas ')+f'em arquivo {b["formats"]["subtitle"].upper()}')
+         ' e '.join(x for x in ('legendas gravadas no vídeo' if sub['burn_in'] else '',
+                                f'{"" if sub["burn_in"] else "legendas "}em arquivo {b["formats"]["subtitle"].upper()}' if sub['file'] else '') if x))
     if styled_captions(b):
         leg+=(f' (fonte {sub["font"]}{" em negrito" if sub["bold"] else ""}, tamanho {sub["size"]}, '
               f'{sub["max_words"] or "frase inteira"}{" palavra(s)" if sub["max_words"] else ""} por vez, animação {sub["animation"]}, '

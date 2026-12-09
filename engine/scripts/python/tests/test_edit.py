@@ -5,6 +5,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core import approvals, budget, production, rendering, timeline, validation
 import isolation  # noqa: F401  vinhetas reais fora dos testes
+from provider_fixture import ai_speech
 
 FIXTURE=Path(__file__).resolve().parent/'fixtures/production.json'
 LOOKS=production.read(Path(__file__).resolve().parent/'fixtures/caption_looks.json')['looks']
@@ -37,8 +38,8 @@ class Edit(unittest.TestCase):
         f.parent.mkdir(parents=True,exist_ok=True)
         production.execff('-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t',3.9,f)
         timed=[{'text':w,'start':round(i*.3,3),'end':round(i*.3+.25,3)} for i,w in enumerate(words.split())]
-        self.cat['audios']=[{'path':'assets/audios/voz.wav','source':'local','license':'teste','sha256':production.filehash(f),
-                             'voice':'aline','speech_text':words,'words':timed}]
+        self.cat['audios']=[{'path':'assets/audios/voz.wav','sha256':production.filehash(f),'words':timed}]
+        self.ops=ai_speech(self.cat['audios'][0],'fala','aline',words,self.b['language'],self.p)
         self.a['scenes'][0]['narration']=[{'id':'fala','voice':'aline','text':words,**({'display':display} if display else {})}]
         self.a['scenes'][0]['visuals'][0]['duration']=4
         self.a['soundtrack']=[{'path':'assets/audios/voz.wav','role':'narration','speech_id':'fala','scene_id':'001','start':0,'volume':1}]
@@ -47,7 +48,8 @@ class Edit(unittest.TestCase):
 
     def render(self):
         budget_=budget.quote_budget(self.d['quote'],self.b,self.a,cat=self.cat)
-        production.save(self.p,{'operations':{},'script_approval':approvals.planhash(self.b,self.a),'budget':budget_,
+        production.write(self.p/'production.json',self.d)  # verify lê o catálogo gravado (mídia de IA entra no kit)
+        production.save(self.p,{'operations':getattr(self,'ops',{}),'script_approval':approvals.planhash(self.b,self.a),'budget':budget_,
                                 'budget_approval':production.digest(budget_),'storyboard_approval':approvals.storyboard_hash(self.p,self.b,self.a)})
         rendering.render(self.p,self.b,self.a,self.cat)
         return rendering.verify(self.p,self.b,self.a)

@@ -28,8 +28,7 @@ def main():
     parser.add_argument('--source',choices=['client','local'],default='client',
                         help='origem de import: cliente (padrão) ou mídia produzida localmente')
     parser.add_argument('--license',help='licença do arquivo importado (padrão conforme a origem)')
-    parser.add_argument('--speech-id',help='fala do roteiro contida no áudio importado ou adquirido')
-    parser.add_argument('--words',help='JSON com os tempos da fala: a lista media[].words do resultado (fetch, import)')
+    parser.add_argument('--words',help='JSON com os tempos da fala sintetizada: a lista media[].words do resultado (fetch de IA)')
     parser.add_argument('--operation',help='ID da operação paga (reserve, settle, release, fetch de IA)')
     parser.add_argument('--credits',type=float,help='créditos estimados (reserve) ou cobrados (settle)')
     parser.add_argument('--remote-id',help='ID da geração no fornecedor (settle, release, fetch de IA)')
@@ -70,7 +69,7 @@ def admit_file(c,p,args):
     require(args.path not in s.get('imports',{}),'Destino já admitido anteriormente; use um nome novo')
     require(args.path not in {e['path'] for items in d['assets'].values() for e in items},'Destino já catalogado; use um nome novo')
     require(not args.license or c=='import','--license vale só para import; aquisição usa a licença do plano')
-    require(not (args.speech_id and args.operation),'--speech-id não se aplica a mídia de IA: a fala vem da operação')
+    require(not args.words or args.operation,'--words só no fetch de IA: a narração é sempre sintetizada, nunca importada')
     words=json.loads(args.words,parse_constant=reject_constant) if args.words else None
     rec=planned=None
     if args.operation:
@@ -94,7 +93,7 @@ def admit_file(c,p,args):
     else:
         source=args.source
     # A ficha é montada antes da cópia: fala desconhecida ou tempos inválidos param antes de qualquer arquivo entrar.
-    entry=catalog_entry(d,source,rec,planned,args.license,args.speech_id,words)
+    entry=catalog_entry(d,source,rec,planned,args.license,words)
     out=fetch(p,args.url,args.path) if c=='fetch' else importfile(p,args.file,args.path)
     if rec: rec['artifact']=out
     if planned: s.setdefault('acquisition_receipts',{})[args.path]={'contract':planned,'sha256':out['sha256'],'at':now().isoformat()}

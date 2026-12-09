@@ -241,7 +241,8 @@ def validate_source(b,tr,e):
         validate_license(b,e)
 
 def styled_captions(b):
-    return b['subtitles']['enabled'] and (b['subtitles']['burn_in'] or b['formats']['subtitle']=='ass')
+    sub=b['subtitles']
+    return sub['enabled'] and (sub['burn_in'] or (sub['file'] and b['formats']['subtitle']=='ass'))
 
 def needs_highlight_review(b):
     # Revisão semântica registrada: legenda com estilo visual, destaque ligado e modelo que não segue a palavra falada.
@@ -291,15 +292,14 @@ def validate_audio(p,b,a,cat):
             original=validate_words(e,length)
             require(normalized_text(n['text'])==normalized_text(' '.join(w['text'] for w in original)),
                     'Texto dos tempos difere da fala aprovada')
-            require(e['source']=='ai' or e.get('speech_text')==n['text'],'Áudio externo sem declaração do texto aprovado')
-            if e['source']=='ai':
-                op=state(p)['operations'][e['operation']]['operation']
-                require(op['kind']=='voice'
-                        and op['parameters']['speech_id']==sid
-                        and op['parameters']['voice_id']==n['voice']
-                        and op['parameters']['text']==n['text']
-                        and op['parameters']['locale']==b['language'],
-                        'Síntese divergente da fala aprovada')
+            require(e['source']=='ai','Narração só por síntese de IA: áudio de fala importado ou adquirido não é aceito')
+            op=state(p)['operations'][e['operation']]['operation']
+            require(op['kind']=='voice'
+                    and op['parameters']['speech_id']==sid
+                    and op['parameters']['voice_id']==n['voice']
+                    and op['parameters']['text']==n['text']
+                    and op['parameters']['locale']==b['language'],
+                    'Síntese divergente da fala aprovada')
     require(set(found)==set(speech),'Narração sem áudio correspondente')
     intervals=sorted((tr['start'],tr['start']+duration(local(p,tr['path']))) for tr,e in found.values())
     require(all(x[1]<=y[0]+.001 for x,y in zip(intervals,intervals[1:])),'Falas sobrepostas')

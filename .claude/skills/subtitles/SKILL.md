@@ -4,7 +4,7 @@ description: Define a aparência da legenda na conversa, cria legendas legíveis
 ---
 # subtitles
 
-Aparência em `brief.subtitles`, perguntada na conversa: fonte (família do Google Fonts), negrito, maiúsculas, tamanho (small a xlarge), palavras por vez (`max_words`), animação (none, fade, karaoke, reveal), faixa de fundo (`box`), destaque em cor ou caixa (`highlight_style`), contorno, sombra, cores (`primary`, `accent`: cor ou `auto`, a cor vívida da capa ou das cenas, que liga legenda e capa) e posição. Descreva só o que o motor renderiza. Proponha uma combinação pela finalidade e proporção e ajuste ao que o usuário pedir:
+Aparência em `brief.subtitles`, perguntada na conversa: fonte (família do Google Fonts), negrito, maiúsculas, tamanho (small a xlarge), palavras por vez (`max_words`), animação (none, fade, karaoke, reveal), faixa de fundo (`box`), destaque em cor ou caixa (`highlight_style`), contorno, sombra, cores (`primary`, `accent`: cor ou `auto`, a cor vívida da capa ou das cenas, que liga legenda e capa) e posição. Descreva só o que o motor renderiza. Apresente os modelos de `engine/configs/presets.json` (`subtitles`: label e descrição), recomende um pela finalidade e proporção e registre-o em `preset`; ajustes pedidos entram como campos avulsos e vencem o modelo. Referência para recomendar:
 - vertical curto (Reels, Shorts, TikTok): Poppins em negrito e maiúsculas, large, até 3 palavras; ou karaoke com destaque em caixa; ou 1 palavra por vez em xlarge;
 - aula, tutorial e institucional: Inter, frase inteira, contorno e sombra; ou faixa de fundo sobre imagem clara ou movimentada;
 - documentário, trailer e marca: Montserrat em negrito e maiúsculas com fade e sombra; ou Inter small com fade;

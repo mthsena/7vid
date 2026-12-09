@@ -65,8 +65,7 @@
             "required": ["text", "start", "end"],
             "additionalProperties": false
           }
-        },
-        "speech_text": {"type": "string", "minLength": 1}
+        }
       },
       "required": ["path", "source", "license", "sha256"],
       "additionalProperties": false,
@@ -74,6 +73,11 @@
         {
           "if": {"properties": {"source": {"const": "ai"}}},
           "then": {"required": ["provider", "model", "operation", "generation_id", "generated_at"]}
+        },
+        {
+          "if": {"anyOf": [{"required": ["voice"]}, {"required": ["words"]}]},
+          "then": {"properties": {"source": {"const": "ai"}}},
+          "description": "Fala (voice, words) só vem de síntese por IA."
         },
         {
           "if": {"properties": {"source": {"const": "acquired"}}},

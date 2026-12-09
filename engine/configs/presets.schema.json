@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "presets — modelos de legenda e capa",
+  "description": "Schema de configs/presets.json. Cada modelo tem nome (chave), label, descrição e style; o style aceita só campos de aparência e reaproveita as definições do brief (opções e validações iguais).",
+  "type": "object",
+  "properties": {
+    "notes": {
+      "type": "string"
+    },
+    "subtitles": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Modelos de legenda gravada (brief.subtitles.preset).",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nome curto exibido na escolha."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Quando usar o modelo."
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "font": {
+                "$ref": "brief.json#/properties/subtitles/properties/font"
+              },
+              "size": {
+                "$ref": "brief.json#/properties/subtitles/properties/size"
+              },
+              "bold": {
+                "$ref": "brief.json#/properties/subtitles/properties/bold"
+              },
+              "uppercase": {
+                "$ref": "brief.json#/properties/subtitles/properties/uppercase"
+              },
+              "max_words": {
+                "$ref": "brief.json#/properties/subtitles/properties/max_words"
+              },
+              "animation": {
+                "$ref": "brief.json#/properties/subtitles/properties/animation"
+              },
+              "box": {
+                "$ref": "brief.json#/properties/subtitles/properties/box"
+              },
+              "highlight_style": {
+                "$ref": "brief.json#/properties/subtitles/properties/highlight_style"
+              },
+              "outline": {
+                "$ref": "brief.json#/properties/subtitles/properties/outline"
+              },
+              "shadow": {
+                "$ref": "brief.json#/properties/subtitles/properties/shadow"
+              },
+              "primary": {
+                "$ref": "brief.json#/properties/subtitles/properties/primary"
+              },
+              "accent": {
+                "$ref": "brief.json#/properties/subtitles/properties/accent"
+              },
+              "position": {
+                "$ref": "brief.json#/properties/subtitles/properties/position"
+              },
+              "highlight": {
+                "$ref": "brief.json#/properties/subtitles/properties/highlight"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "required": [
+          "label",
+          "description",
+          "style"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "thumbnail": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Modelos de texto da capa (brief.thumbnail_style.preset).",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nome curto exibido na escolha."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Quando usar o modelo."
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "font": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/font"
+              },
+              "uppercase": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/uppercase"
+              },
+              "size": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/size"
+              },
+              "position": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/position"
+              },
+              "primary": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/primary"
+              },
+              "accent": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/accent"
+              },
+              "highlight_style": {
+                "$ref": "brief.json#/properties/thumbnail_style/properties/highlight_style"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "required": [
+          "label",
+          "description",
+          "style"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "subtitles",
+    "thumbnail"
+  ],
+  "additionalProperties": false
+}

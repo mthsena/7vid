@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tipos compartilhados",
+  "description": "Valores usados por mais de uma parte do contrato; mude aqui e todas acompanham.",
+  "$defs": {
+    "locale": {"enum": ["pt-BR", "en-US", "es-ES"]},
+    "aspect_ratio": {"enum": ["16:9", "9:16", "1:1"]},
+    "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "accent": {
+      "anyOf": [{"$ref": "#/$defs/color"}, {"const": "auto"}],
+      "description": "Cor #RRGGBB ou auto: a cor vívida que mais aparece na imagem da capa (sem capa, nas imagens das cenas), deixada viva e clara."
+    },
+    "position": {"enum": ["top", "center", "bottom"]},
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 ]{0,63}$",
+      "description": "Família do Google Fonts como aparece no site (ex.: Montserrat, Bebas Neue); o render baixa os arquivos para caches/fonts/ da produção."
+    }
+  }
+}

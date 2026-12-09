@@ -1,0 +1,9 @@
+---
+name: voice-generation
+description: Seleciona vozes na biblioteca do provedor pela amostra gratuita e sintetiza a fala aprovada.
+---
+# voice-generation
+
+Seleção: `creative_list_voices` com `languages` do idioma do brief (e `accent`, `gender`, `use_cases`, `sort` conforme o pedido). Só vozes nativas do idioma, nunca a mesma voz em outro idioma, para evitar sotaque; en-US com sotaque americano, es-ES da Espanha. Prefira as mais usadas que se encaixam no uso e têm a tarifa normal do modelo: a estimativa do MCP revela vozes com tarifa maior, que encareceriam toda fala. Amostra: baixe o `preview_url` devolvido (gratuito, sem gerar fala) para `caches/` da produção e forneça o caminho e o comando de reprodução (`afplay` no macOS, `ffplay` quando disponível); o usuário escolhe após ouvir. Registre o `voice_id` em `brief.voices` e em cada fala (`voice`). Não invente voice_id nem amostra. Confirme a licença comercial individual da voz no painel ElevenLabs antes de uso comercial; não clone vozes sem consentimento. Gerar fala por cena ou trecho de diálogo; manter a voz por personagem. Escrever números, siglas e abreviações como serão falados antes da aprovação; a forma escrita na legenda vai em `display` (skill subtitles). Na síntese, tags entre colchetes podem ser lidas em voz alta; pausas vêm da pontuação.
+
+Cada fala tem `id`, `voice` e `text`; a operação de voz informa `speech_id` e `target`, e o motor deriva texto, `voice_id` e idioma do roteiro, do catálogo e do briefing. Planeje a faixa em `soundtrack` (role narration ou dialogue, `scene_id`, `speech_id`, início absoluto) antes de orçar. Integração e admissão com `fetch --words`: `engine/docs/provider.md`. Os tempos reais de cada palavra definem as legendas (skill subtitles) e as durações das cenas. Sem tempos originais válidos, bloqueie legendas e validação da fala; não invente alinhamento. Use o `duration_s` do `fetch` antes de animar; não alongue o áudio artificialmente.

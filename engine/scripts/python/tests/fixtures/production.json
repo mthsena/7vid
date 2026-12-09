@@ -1,0 +1,134 @@
+{
+  "brief": {
+    "theme": "Exemplo demonstrativo",
+    "audience": "Público geral",
+    "purpose": "Demonstração técnica",
+    "duration_seconds": 4,
+    "resolution": "hd",
+    "visual_style": "illustrated",
+    "voices": [],
+    "subtitles": {
+      "highlight": "emotion",
+      "enabled": false,
+      "animation": "fade",
+      "font": "Montserrat",
+      "bold": true,
+      "uppercase": true,
+      "outline": false
+    },
+    "thumbnail": true,
+    "thumbnail_style": {
+      "highlight_style": "box"
+    }
+  },
+  "plan": {
+    "title": "Exemplo técnico — não é produção real",
+    "strategy": "Teste de renderização com imagens locais e textos temporizados fictícios.",
+    "summary": "Teste local sem chamadas pagas.",
+    "sources": [],
+    "visual_bible": [],
+    "scenes": [
+      {
+        "id": "001",
+        "name": "Cena 1",
+        "narration": [],
+        "reference_ids": [],
+        "visuals": [
+          {
+            "path": "assets/images/scene_001.png",
+            "duration": 2,
+            "motion": "zoom_in",
+            "kind": "image"
+          }
+        ],
+        "transition": {
+          "type": "cut",
+          "duration": 0
+        }
+      },
+      {
+        "id": "002",
+        "name": "Cena 2",
+        "narration": [],
+        "reference_ids": [],
+        "visuals": [
+          {
+            "path": "assets/images/scene_002.png",
+            "duration": 2.25,
+            "motion": "zoom_in",
+            "kind": "image"
+          }
+        ],
+        "transition": {
+          "type": "fade",
+          "duration": 0.25
+        }
+      }
+    ],
+    "operations": [],
+    "thumbnail": {
+      "path": "assets/images/scene_001.png",
+      "prompt": "Demo",
+      "text": "Exemplo",
+      "highlight": [
+        "Exemplo"
+      ]
+    },
+    "captions": [],
+    "overlays": [
+      {
+        "text": "Exemplo visual",
+        "start": 0.5,
+        "end": 1.5
+      },
+      {
+        "text": "Exemplo visual",
+        "start": 2.25,
+        "end": 3.25
+      }
+    ],
+    "publishing": {
+      "titles": [
+        "Exemplo técnico",
+        "Teste local do 7VID"
+      ],
+      "description": "Vídeo de teste renderizado com mídia sintética local.",
+      "tags": [
+        "teste",
+        "7vid"
+      ],
+      "hashtags": [
+        "#teste"
+      ],
+      "comments": [
+        "O que você achou deste teste?"
+      ],
+      "assessment": [
+        {
+          "criterion": "curiosity",
+          "score": 3,
+          "note": "Teste técnico, sem gancho."
+        }
+      ],
+      "tips": [
+        "Confira o vídeo inteiro antes de postar."
+      ]
+    }
+  },
+  "quote": {
+    "source": "DEMO ONLY — substituir por estimativas atuais da conta",
+    "expires_at": "2000-01-01T00:00:00Z",
+    "available_credits": 0,
+    "credit_cost_brl": 0.001,
+    "local_cost_brl": 0,
+    "contingency": 0.2,
+    "margin": 0.6,
+    "fees": 0.05,
+    "items": []
+  },
+  "assets": {
+    "audios": [],
+    "images": [],
+    "videos": []
+  }
+}

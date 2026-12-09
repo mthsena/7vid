@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plan.operations — gerações pagas",
+  "description": "Uma operação por geração paga; os parâmetros dependem de kind (um $defs por capacidade). resolution é a resolução nativa do modelo, independente da saída; duration_seconds é a duração pedida à geração, não a da edição. Opções e limites de cada modelo ficam em engine/configs/models.json (native) e são conferidos por plan. O motor deriva prompt, texto, voz, idioma e proporção do vídeo (plan mostra effective_operations). Protocolo: engine/docs/provider.md.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]+$"},
+      "kind": {"enum": ["reference", "image", "thumbnail", "video", "voice", "music", "sfx"]},
+      "description": {"type": "string", "minLength": 1},
+      "target": {"type": "string", "minLength": 1},
+      "parameters": {
+        "type": "object",
+        "description": "Parâmetros da capacidade indicada em kind (ver $defs)."
+      }
+    },
+    "required": ["id", "kind", "target", "parameters"],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {"properties": {"kind": {"const": "reference"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/reference"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "image"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/image"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "thumbnail"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/thumbnail"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "video"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/video"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "voice"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/voice"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "music"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/music"}}}
+      },
+      {
+        "if": {"properties": {"kind": {"const": "sfx"}}},
+        "then": {"properties": {"parameters": {"$ref": "#/$defs/sfx"}}}
+      }
+    ]
+  },
+  "$defs": {
+    "resolution": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Resolução nativa: opções do modelo em engine/configs/models.json (native)."
+    },
+    "duration_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Duração pedida à geração: limites do modelo em engine/configs/models.json (native)."
+    },
+    "reference_paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true,
+      "description": "Imagens de assets/images/ que alimentam a geração."
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "resolution": {"$ref": "#/$defs/resolution"},
+        "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio"},
+        "reference_paths": {"$ref": "#/$defs/reference_paths"}
+      },
+      "required": ["generations_count", "prompt", "resolution", "aspect_ratio"],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "resolution": {"$ref": "#/$defs/resolution"},
+        "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio"},
+        "reference_paths": {"$ref": "#/$defs/reference_paths"}
+      },
+      "required": ["generations_count", "resolution", "aspect_ratio"],
+      "additionalProperties": false
+    },
+    "thumbnail": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "resolution": {"$ref": "#/$defs/resolution"},
+        "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio"},
+        "reference_paths": {"$ref": "#/$defs/reference_paths"}
+      },
+      "required": ["generations_count", "resolution", "aspect_ratio"],
+      "additionalProperties": false
+    },
+    "video": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "duration_seconds": {"$ref": "#/$defs/duration_seconds"},
+        "resolution": {"$ref": "#/$defs/resolution"},
+        "reference_paths": {"$ref": "#/$defs/reference_paths", "minItems": 1, "maxItems": 1},
+        "audio": {"const": false},
+        "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio"}
+      },
+      "required": [
+        "generations_count",
+        "duration_seconds",
+        "resolution",
+        "reference_paths",
+        "audio"
+      ],
+      "additionalProperties": false
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "text": {"type": "string", "minLength": 1},
+        "voice_id": {"type": "string", "minLength": 1},
+        "locale": {"$ref": "common.json#/$defs/locale"},
+        "speech_id": {"type": "string", "minLength": 1}
+      },
+      "required": ["generations_count", "speech_id"],
+      "additionalProperties": false
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "duration_seconds": {"$ref": "#/$defs/duration_seconds"},
+        "instrumental": {"type": "boolean"}
+      },
+      "required": ["generations_count", "duration_seconds"],
+      "additionalProperties": false
+    },
+    "sfx": {
+      "type": "object",
+      "properties": {
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "duration_seconds": {"$ref": "#/$defs/duration_seconds"},
+        "loop": {"type": "boolean"}
+      },
+      "required": ["generations_count", "duration_seconds"],
+      "additionalProperties": false
+    }
+  }
+}

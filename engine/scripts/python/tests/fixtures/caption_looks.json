@@ -1,0 +1,113 @@
+{
+  "notes": "Combinações de aparência da legenda usadas nos testes (as sugestões da skill subtitles); não são presets do motor.",
+  "looks": {
+    "classic": {
+      "font": "Inter",
+      "bold": false,
+      "uppercase": false,
+      "max_words": null,
+      "animation": "none",
+      "box": false,
+      "highlight_style": "color",
+      "outline": true,
+      "shadow": true,
+      "size": "medium"
+    },
+    "boxed": {
+      "font": "Inter",
+      "bold": false,
+      "uppercase": false,
+      "max_words": null,
+      "animation": "none",
+      "box": true,
+      "highlight_style": "color",
+      "outline": false,
+      "shadow": false,
+      "size": "medium"
+    },
+    "cinematic": {
+      "font": "Montserrat",
+      "bold": true,
+      "uppercase": true,
+      "max_words": null,
+      "animation": "fade",
+      "box": false,
+      "highlight_style": "color",
+      "outline": false,
+      "shadow": true,
+      "size": "medium"
+    },
+    "minimal": {
+      "font": "Inter",
+      "bold": false,
+      "uppercase": false,
+      "max_words": null,
+      "animation": "fade",
+      "box": false,
+      "highlight_style": "color",
+      "outline": false,
+      "shadow": true,
+      "size": "small"
+    },
+    "dynamic": {
+      "font": "Poppins",
+      "bold": true,
+      "uppercase": true,
+      "max_words": 3,
+      "animation": "none",
+      "box": false,
+      "highlight_style": "color",
+      "outline": true,
+      "shadow": true,
+      "size": "large"
+    },
+    "karaoke": {
+      "font": "Montserrat",
+      "bold": true,
+      "uppercase": false,
+      "max_words": null,
+      "animation": "karaoke",
+      "box": false,
+      "highlight_style": "color",
+      "outline": true,
+      "shadow": true,
+      "size": "medium"
+    },
+    "karaoke_box": {
+      "font": "Poppins",
+      "bold": true,
+      "uppercase": true,
+      "max_words": 3,
+      "animation": "karaoke",
+      "box": false,
+      "highlight_style": "box",
+      "outline": true,
+      "shadow": true,
+      "size": "large"
+    },
+    "single_word": {
+      "font": "Poppins",
+      "bold": true,
+      "uppercase": true,
+      "max_words": 1,
+      "animation": "none",
+      "box": false,
+      "highlight_style": "color",
+      "outline": true,
+      "shadow": true,
+      "size": "xlarge"
+    },
+    "typewriter": {
+      "font": "Montserrat",
+      "bold": true,
+      "uppercase": false,
+      "max_words": null,
+      "animation": "reveal",
+      "box": false,
+      "highlight_style": "color",
+      "outline": true,
+      "shadow": true,
+      "size": "medium"
+    }
+  }
+}

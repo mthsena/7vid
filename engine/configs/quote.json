@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quote — cotação",
+  "description": "Estimativas reais das operações ainda não executadas e parâmetros financeiros. Protocolo em engine/docs/provider.md.",
+  "type": "object",
+  "properties": {
+    "source": {"type": "string", "minLength": 1},
+    "expires_at": {"type": "string", "minLength": 1},
+    "available_credits": {"type": "number", "minimum": 0},
+    "credit_cost_brl": {"type": "number", "minimum": 0, "description": "Custo de um crédito em BRL; 0 só em plano gratuito."},
+    "local_cost_brl": {"type": "number", "minimum": 0},
+    "contingency": {"type": "number", "minimum": 0, "maximum": 1},
+    "margin": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+    "fees": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}}
+  },
+  "required": [
+    "source",
+    "expires_at",
+    "available_credits",
+    "credit_cost_brl",
+    "local_cost_brl",
+    "contingency",
+    "margin",
+    "fees",
+    "items"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "credits": {"type": "number", "minimum": 0},
+        "evidence": {"type": "string", "minLength": 1},
+        "operation_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash da operação exibido por plan no momento da estimativa."
+        },
+        "provider_node": {"$ref": "#/$defs/provider_node"}
+      },
+      "required": ["id", "credits", "evidence", "operation_hash", "provider_node"],
+      "additionalProperties": false
+    },
+    "provider_node": {
+      "type": "object",
+      "description": "Leitura normalizada do nó real cotado (engine/docs/provider.md); não é a assinatura de uma ferramenta.",
+      "required": [
+        "flow_id",
+        "node_id",
+        "schema_evidence",
+        "model",
+        "model_parameters",
+        "prompt",
+        "connections",
+        "generations_count"
+      ],
+      "properties": {
+        "flow_id": {"type": "string", "minLength": 1},
+        "node_id": {"type": "string", "minLength": 1},
+        "schema_evidence": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "model_parameters": {"type": "object"},
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "input", "source_node_id"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "input": {"type": "string", "minLength": 1},
+              "source_node_id": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "generations_count": {"const": 1},
+        "prompt": {"type": "string", "minLength": 1, "description": "Conteúdo da porta prompt: o prompt efetivo de plan ou, na voz, a fala literal."}
+      },
+      "additionalProperties": false
+    }
+  }
+}

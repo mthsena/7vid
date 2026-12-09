@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "brief — requisitos",
+  "description": "Tema, público e finalidade são obrigatórios; os demais campos assumem o default quando ausentes.",
+  "type": "object",
+  "properties": {
+    "theme": {"type": "string", "minLength": 1, "description": "Obrigatório. Tema do vídeo."},
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Obrigatório. Para quem é o vídeo."
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Obrigatório. Para que serve (anúncio, Reels, aula…)."
+    },
+    "language": {
+      "$ref": "common.json#/$defs/locale",
+      "default": "pt-BR",
+      "description": "Idioma da fala, legendas e textos."
+    },
+    "duration_seconds": {
+      "anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}],
+      "default": null,
+      "description": "Duração máxima em segundos (o vídeo nunca passa dela; até 10%, mín. 1 s, abaixo). null = livre."
+    },
+    "resolution": {
+      "enum": ["hd", "full_hd", "2k"],
+      "default": "full_hd",
+      "description": "hd 720p, full_hd 1080p, 2k 1440p."
+    },
+    "aspect_ratio": {
+      "$ref": "common.json#/$defs/aspect_ratio",
+      "default": "16:9",
+      "description": "16:9 horizontal (YouTube), 9:16 vertical (Reels, Shorts, Stories), 1:1 quadrado."
+    },
+    "visual_style": {
+      "enum": ["realistic", "cinematic", "documentary", "illustrated", "3d"],
+      "default": "realistic",
+      "description": "Estilo das imagens."
+    },
+    "visual_mode": {
+      "enum": ["static", "motion", "hybrid", "animated"],
+      "default": "motion",
+      "description": "static: imagens paradas; motion: imagens com movimento local; hybrid: imagens e clipes; animated: predominância temporal de clipes."
+    },
+    "voices": {
+      "description": "voice_id das vozes do provedor (ElevenLabs), escolhidas na biblioteca pelo idioma com a amostra gratuita. null = escolher; [] = sem fala e sem legendas de fala.",
+      "anyOf": [
+        {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        {"type": "null"}
+      ],
+      "default": null
+    },
+    "sfx_source": {
+      "enum": ["none", "free", "paid"],
+      "default": "free",
+      "description": "Fonte de ambiente/efeitos quando necessários: none não usa; free mídia da internet gratuita e licenciada, sem IA; paid gerada por IA."
+    },
+    "music_source": {
+      "enum": ["none", "free", "paid"],
+      "default": "free",
+      "description": "Fonte de música quando necessária: none não usa; free mídia da internet gratuita e licenciada, sem IA; paid gerada por IA."
+    },
+    "subtitles": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean", "default": true},
+        "burn_in": {
+          "type": "boolean",
+          "default": true,
+          "description": "true: legenda gravada no vídeo, sem arquivo à parte; false: arquivo no formato de formats.subtitle."
+        },
+        "highlight": {
+          "enum": ["auto", "action", "emotion", "concept", "evidence", "persuasion", "none"],
+          "default": "auto",
+          "description": "Palavras em destaque na cor de acento. Com animação karaoke, auto segue a palavra falada."
+        },
+        "primary": {"$ref": "common.json#/$defs/color", "default": "#FFFFFF", "description": "Cor do texto."},
+        "accent": {"$ref": "common.json#/$defs/accent", "default": "#FDE047", "description": "Cor do destaque (texto ou caixa, conforme highlight_style); auto = cor da imagem da capa ou das cenas."},
+        "position": {"$ref": "common.json#/$defs/position", "default": "bottom"},
+        "size": {
+          "enum": ["small", "medium", "large", "xlarge"],
+          "default": "medium",
+          "description": "Altura da letra; xlarge para poucas palavras por vez."
+        },
+        "font": {"$ref": "common.json#/$defs/font", "default": "Inter"},
+        "bold": {"type": "boolean", "default": false},
+        "uppercase": {"type": "boolean", "default": false},
+        "max_words": {
+          "anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}],
+          "default": null,
+          "description": "Palavras por bloco (1 = uma palavra por vez). null = frase inteira, até duas linhas."
+        },
+        "animation": {
+          "enum": ["none", "fade", "karaoke", "reveal"],
+          "default": "none",
+          "description": "none estática; fade entra e sai suave; karaoke destaca a palavra falada; reveal mostra palavra por palavra (máquina de escrever)."
+        },
+        "box": {"type": "boolean", "default": false, "description": "Faixa escura semitransparente atrás do bloco."},
+        "highlight_style": {
+          "enum": ["color", "box"],
+          "default": "color",
+          "description": "color: palavra em destaque na cor de acento; box: palavra sobre caixa na cor de acento. box não combina com a faixa (box true)."
+        },
+        "outline": {"type": "boolean", "default": true, "description": "Contorno das letras."},
+        "shadow": {"type": "boolean", "default": true, "description": "Sombra das letras."}
+      },
+      "additionalProperties": false,
+      "default": {},
+      "description": "Legendas: aparência escolhida na conversa (fonte, tamanho, cores, posição, palavras por vez, animação, faixa, destaque, contorno e sombra). Arquivo SRT/VTT não tem aparência: usa os padrões."
+    },
+    "formats": {
+      "type": "object",
+      "properties": {
+        "video": {"enum": ["mp4", "webm"], "default": "mp4"},
+        "thumbnail": {"enum": ["png", "jpg", "webp"], "default": "png"},
+        "subtitle": {
+          "enum": ["srt", "ass", "vtt"],
+          "default": "srt",
+          "description": "Formato do arquivo de legenda, exportado sempre que há legenda, gravada no vídeo ou não."
+        }
+      },
+      "additionalProperties": false,
+      "default": {},
+      "description": "Formatos dos arquivos finais."
+    },
+    "thumbnail": {"type": "boolean", "default": false, "description": "Gerar capa."},
+    "thumbnail_text": {
+      "description": "Texto da capa. null = a IA escolhe o melhor texto; \"\" = capa sem texto.",
+      "anyOf": [{"type": "string"}, {"type": "null"}],
+      "default": null
+    },
+    "thumbnail_highlight": {
+      "description": "Palavras ou trechos do texto da capa em destaque. null = a IA escolhe; [] = sem destaque.",
+      "anyOf": [
+        {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        {"type": "null"}
+      ],
+      "default": null
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 3,
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^assets/images/[a-z0-9][a-z0-9_-]*\\.(png|jpg|jpeg|webp)$"
+          },
+          "description": {"type": "string", "minLength": 1}
+        },
+        "required": ["path", "description"],
+        "additionalProperties": false
+      },
+      "description": "Até 3 imagens de referência do usuário (produto, pessoa, estilo, local), em assets/images/ com origem client."
+    },
+    "thumbnail_style": {
+      "type": "object",
+      "properties": {
+        "aspect_ratio": {"$ref": "common.json#/$defs/aspect_ratio", "default": "16:9"},
+        "primary": {"$ref": "common.json#/$defs/color", "default": "#FFFFFF", "description": "Cor do texto."},
+        "accent": {"$ref": "common.json#/$defs/accent", "default": "#FDE047", "description": "Cor do destaque; auto = cor vívida da própria imagem da capa."},
+        "highlight_style": {
+          "enum": ["color", "box"],
+          "default": "color",
+          "description": "color: palavra na cor de acento; box: palavra sobre caixa na cor de acento, com texto preto ou branco pelo contraste."
+        },
+        "font": {"$ref": "common.json#/$defs/font", "default": "Montserrat"},
+        "uppercase": {"type": "boolean", "default": true},
+        "size": {"enum": ["small", "medium", "large", "xlarge"], "default": "medium", "description": "Altura da letra do texto da capa; xlarge tem o dobro de medium, para textos curtos."},
+        "position": {
+          "enum": ["bottom_left", "bottom", "bottom_right", "center", "top_left", "top", "top_right"],
+          "default": "bottom",
+          "description": "Onde fica o texto. Nos cantos, o bloco ocupa até cerca de metade da largura e deixa o canto oposto livre."
+        },
+        "max_mb": {
+          "anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}],
+          "default": null,
+          "description": "Tamanho máximo do arquivo da capa em MB (1 MB = 1.000.000 bytes). JPG e WebP reduzem a qualidade até caber; PNG que não couber é recusado. null = sem limite."
+        }
+      },
+      "additionalProperties": false,
+      "default": {},
+      "description": "Tipografia, cores, destaque e proporção da capa, independentes das legendas."
+    },
+    "publishing_kit": {
+      "type": "boolean",
+      "default": true,
+      "description": "Gerar o kit de publicação (outputs/publishing.md): títulos, descrição, tags, hashtags, comentários, capítulos, aviso de IA, créditos, arquivos, avaliação e dicas. Nada é publicado automaticamente."
+    },
+    "max_budget_brl": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "default": null,
+      "description": "Teto acumulado de preço aprovado (BRL), incluindo revisões."
+    }
+  },
+  "required": ["theme", "audience", "purpose"],
+  "additionalProperties": false
+}

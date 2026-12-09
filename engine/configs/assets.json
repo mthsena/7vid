@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assets — catálogo",
+  "description": "Um registro por arquivo em assets/: origem, licença, hash e, se IA, a geração de origem.",
+  "type": "object",
+  "properties": {
+    "audios": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+    "images": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+    "videos": {"type": "array", "items": {"$ref": "#/$defs/asset"}}
+  },
+  "required": ["audios", "images", "videos"],
+  "additionalProperties": false,
+  "default": {"audios": [], "images": [], "videos": []},
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^assets/(images/[a-z0-9][a-z0-9_-]*\\.(png|jpg|jpeg|webp)|audios/[a-z0-9][a-z0-9_-]*\\.(mp3|wav|m4a)|videos/[a-z0-9][a-z0-9_-]*\\.(mp4|webm|mov))$",
+          "description": "Mesmos nomes e extensões aceitos pelo fetch."
+        },
+        "source": {
+          "enum": ["ai", "acquired", "client", "local"],
+          "description": "ai: gerado por IA; acquired: obtido de terceiros com licença; client: enviado pelo usuário; local: produzido localmente (ex.: quadro extraído de um clipe)."
+        },
+        "license": {"type": "string", "minLength": 1},
+        "provider": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "operation": {"type": "string", "minLength": 1},
+        "generation_id": {"type": "string", "minLength": 1},
+        "generated_at": {"type": "string", "minLength": 1},
+        "voice": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "minLength": 1},
+        "author": {"type": "string", "minLength": 1},
+        "attribution": {"type": "string"},
+        "permitted_uses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "cost_brl": {"type": "number", "minimum": 0},
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "size": {"type": "string", "pattern": "^[0-9]+x[0-9]+$"},
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tamanho conferido pelo fetch/import."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash dado pelo fetch/import; storyboard e render conferem que o arquivo não mudou."
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "start": {"type": "number", "minimum": 0},
+              "end": {"type": "number", "exclusiveMinimum": 0}
+            },
+            "required": ["text", "start", "end"],
+            "additionalProperties": false
+          }
+        },
+        "speech_text": {"type": "string", "minLength": 1}
+      },
+      "required": ["path", "source", "license", "sha256"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"source": {"const": "ai"}}},
+          "then": {"required": ["provider", "model", "operation", "generation_id", "generated_at"]}
+        },
+        {
+          "if": {"properties": {"source": {"const": "acquired"}}},
+          "then": {"required": ["url", "author", "permitted_uses", "cost_brl"]}
+        }
+      ],
+      "description": "Ficha de catálogo de um arquivo de assets/: origem, licença e, se IA, de qual geração veio."
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# --- Segredos ---
+.env
+.env.*
+!.env.example
+
+# --- Python / uv (uv.lock DEVE ser versionado) ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- production/: canais (brandings/ e episodes/), produções, caches com fontes baixadas e travas; organização em
+# .claude/rules/production.md. Pertence ao operador e aos canais; licenças de terceiros podem proibir redistribuição.
+production/
+
+# --- Claude Code (configurações pessoais) ---
+.claude/settings.local.json
+
+# --- Temporários ---
+*.part
+*.tmp
+*.log
+
+# --- Sistema operacional / editores ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

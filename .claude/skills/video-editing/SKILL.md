@@ -1,0 +1,13 @@
+---
+name: video-editing
+description: Renderiza as cenas e monta o vídeo com áudio e transições sincronizados.
+---
+# video-editing
+
+Montar imagens e clipes só com os movimentos, transições e efeitos do schema (`visuals[].motion`, `transition.type`, `scenes[].effects`); fora deles, é extensão local a implementar, não alegar renderização inexistente. O render normaliza dimensão, proporção, fps e áudio, conforme o briefing e a timeline, independentemente da mídia nativa. Recorta excedentes de clipes/áudio; se um clipe ou áudio não repetível for curto demais, bloqueie e ajuste o plano ou solicite regeneração autorizada. Não distorça imagens nem acelere a fala para forçar duração. A ampliação não equivale a qualidade nativa. Ritmo com microcenas, silêncio e impacto quando servirem; efeitos sincronizados ao evento; som contínuo baixo sob a narração, impactos nas pausas. Duração da cena medida pela fala real, sem cortar fala; a timeline desconta a sobreposição das transições. Legendas sobre a timeline final. Inspecionar passagens, som, ritmo e clipping.
+
+Transições: toda passagem tem uma, e ela acompanha a emoção. Em ritmo contemplativo, `fade` ou `fadeblack` de 0,8 a 1,2 s (abaixo de ~0,8 s a fusão parece corte); em vídeo curto e rápido, 0,2 a 0,5 s. `fadeblack` muda tempo ou lugar ou antecede decisão e reflexão; `fadewhite` clarão, explosão ou desmaio; `fadegrays` lembrança; `zoomin` impacto (pode ser curto); `hblur` vertigem ou velocidade; `radial` desorientação; `pixelize` mundo digital ou falha; `wipe`/`slide`/`circleopen` com moderação. No máximo 3 ou 4 transições especiais por vídeo, nas viradas. Corte seco (`cut`) só para impacto sincronizado com um som forte ou para ritmo de ação, no máximo cerca de 3 por vídeo e nunca na contemplação ou na reflexão.
+
+Efeitos (`scenes[].effects`, tempos desde o início da cena): `shake` impacto, explosão, turbulência; `flash` clarão ou revelação; `flash_red` perigo ou alarme; `glitch` tecnologia ou realidade quebrando; `blur` tontura ou perda de consciência; `grayscale` lembrança ou choque; `vignette` foco ou claustrofobia; `grain` textura de passado; `darken` momento mais pesado ou imagem clara demais; `fade_in`/`fade_out` entrada e saída pelo preto (início e fim do vídeo). Só onde o roteiro pede, sincronizados com o som do evento, no máximo dois fortes (`shake`, `flash`, `glitch`) por cena; efeito no começo da cena pode ficar escondido sob a transição de entrada. Excesso de efeitos denuncia edição automática. Não sobrescrever artefatos válidos sem necessidade.
+
+O motor quantiza em frames, mantém uma timeline absoluta de áudio, usa cache de cenas por conteúdo, concatena por cópia quando só há cortes e combina transições em um único grafo. Não altere o plano enquanto o motor executa.

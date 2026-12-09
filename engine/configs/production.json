@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "production.json — fonte única da produção",
+  "description": "Raiz do contrato. Cada seção tem seu arquivo nesta pasta: brief.json, plan.json (operações pagas em operations.json), quote.json e assets.json; tipos comuns em common.json.",
+  "type": "object",
+  "properties": {
+    "brief": {"$ref": "brief.json"},
+    "plan": {"$ref": "plan.json"},
+    "quote": {"$ref": "quote.json"},
+    "assets": {"$ref": "assets.json"}
+  },
+  "required": ["brief"],
+  "additionalProperties": false
+}

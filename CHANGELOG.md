@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não publicado
+- Docker: `docker-compose.yml` na raiz sobe PostgreSQL, RabbitMQ, migrações, API e worker do 7Vid Server com um comando; imagem em `src/backend/Dockerfile` (com FFmpeg e o motor).
 - 7Vid Server (`src/backend`, `seven-vid-server`): API FastAPI com login Google, sessões revogáveis, controle de dispositivos, projetos, vídeos, créditos, Stripe (pacotes de 5.000, 10.000 e 20.000 em USD), painel, avisos e fila RabbitMQ com pipeline retomável. Usa o motor do 7VID para validar o brief; a orquestração dos passos ainda não está ligada.
 - Modelos de legenda e capa: `engine/configs/presets.json` (6 de cada, os estilos mais usados) com schema próprio (`presets.schema.json`, que reaproveita as definições do brief). O brief escolhe com `subtitles.preset` e `thumbnail_style.preset`; o campo informado vence o modelo, e o modelo vence o padrão.
 - Legenda: gravar no vídeo (`burn_in`) e exportar arquivo (`subtitles.file`) são escolhas independentes; com legenda ligada, ao menos uma.

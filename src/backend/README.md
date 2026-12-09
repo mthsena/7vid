@@ -7,14 +7,23 @@ As regras de produção não são reescritas aqui: o servidor importa o motor do
 validar o brief, aplicar padrões e modelos (`engine/configs/brief.json`, `presets.json`) e, nas próximas etapas, montar
 o vídeo.
 
-## Rodar localmente
+## Rodar tudo com Docker
 
-Requisitos: [uv](https://docs.astral.sh/uv/), Docker (PostgreSQL e RabbitMQ) e FFmpeg com libass (motor).
+Na raiz do repositório, um comando sobe PostgreSQL, RabbitMQ, as migrações, a API e o worker:
+
+```bash
+cp src/backend/.env.example src/backend/.env   # preencha Google, Stripe etc.
+docker compose up --build                      # API em http://localhost:8000 (documentação em /docs)
+```
+
+## Rodar sem Docker (desenvolvimento do servidor)
+
+Requisitos: [uv](https://docs.astral.sh/uv/), PostgreSQL, RabbitMQ (`docker compose up -d postgres rabbitmq` na raiz
+serve) e FFmpeg com libass (motor).
 
 ```bash
 cd src/backend
-cp .env.example .env          # preencha Google, Stripe etc.
-docker compose up -d          # PostgreSQL + RabbitMQ
+cp .env.example .env
 uv sync
 uv run alembic upgrade head   # cria as tabelas
 uv run uvicorn app.main:app --reload   # API em http://localhost:8000 (documentação em /docs)

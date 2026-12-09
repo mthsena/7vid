@@ -1,0 +1,77 @@
+# 7VID completo: `docker compose up --build`
+#   API (7Vid Server)  http://localhost:8000   (documentação em /docs)
+#   RabbitMQ (painel)  http://localhost:15672  (guest / guest)
+# Configuração: copie src/backend/.env.example para src/backend/.env e preencha (Google, Stripe...).
+# O 7Vid Studio (frontend, src/frontend) entra aqui como serviço `studio` quando for criado.
+
+x-server: &server
+  build:
+    context: .
+    dockerfile: src/backend/Dockerfile
+  image: seven-vid-server
+  env_file:
+    - path: src/backend/.env
+      required: false
+  environment: &server-env
+    SEVENVID_DATABASE_URL: postgresql+asyncpg://sevenvid:sevenvid@postgres:5432/sevenvid
+    SEVENVID_RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    SEVENVID_DATA_DIR: /srv/server-data
+  volumes:
+    - server-data:/srv/server-data
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sevenvid
+      POSTGRES_PASSWORD: sevenvid
+      POSTGRES_DB: sevenvid
+    ports: ["5432:5432"]
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sevenvid -d sevenvid"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 20
+    restart: unless-stopped
+
+  # Aplica as migrações do banco e sai; API e worker só sobem depois que ele termina bem.
+  migrate:
+    <<: *server
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *server
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *server
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+
+volumes:
+  postgres:
+  rabbitmq:
+  server-data:

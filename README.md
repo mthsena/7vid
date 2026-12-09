@@ -49,4 +49,5 @@ Outros pedidos: `continuar <canal>/<vídeo>`, `revisar`, `refazer cena`, `status
   uv run --project engine/scripts/python python -m unittest discover -s engine/scripts/python/tests
   bash engine/scripts/shell/smoke.sh
   ```
+- Plataforma web: 7Vid Server em `src/backend` (API, detalhes no README de lá) e 7Vid Studio em `src/frontend`. Tudo sobe junto com `docker compose up --build` na raiz.
 - Histórico em `CHANGELOG.md`.

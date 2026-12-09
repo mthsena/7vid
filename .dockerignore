@@ -1,0 +1,16 @@
+# Contexto de build do Docker = raiz do repositório: só entra o necessário (motor e código), nunca segredos.
+.git
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+production
+server-data
+.claude
+.DS_Store

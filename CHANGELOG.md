@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não publicado
+- 7Vid Studio (`src/frontend`, `seven-vid-studio`): React + TypeScript + shadcn/Tailwind, vidro escuro com animações (respeita "reduzir movimento"), pt-BR/en-US/es-ES. Landing page, login Google, painel com gráficos, criação de vídeo pelo schema do brief (galerias dos 6 modelos de legenda e de capa, texto de narração opcional, legenda gravada e/ou em arquivo), lista e detalhe dos vídeos (etapas, aprovações com estimativa de créditos, retomar de onde parou), projetos e créditos. Modo demonstração com servidor simulado e navegador de telas para testar sem backend.
+- Docker: serviço `studio` (nginx em http://localhost:8080, encaminha `/api` para a API); a porta 8000 da API só abre nesta máquina e o IP real do cliente chega pelo proxy.
+- 7Vid Server: retorno do Stripe vai para `/app/credits?checkout=success|cancel`, a rota do Studio.
 - Docker: `docker-compose.yml` na raiz sobe PostgreSQL, RabbitMQ, migrações, API e worker do 7Vid Server com um comando; imagem em `src/backend/Dockerfile` (com FFmpeg e o motor).
 - 7Vid Server (`src/backend`, `seven-vid-server`): API FastAPI com login Google, sessões revogáveis, controle de dispositivos, projetos, vídeos, créditos, Stripe (pacotes de 5.000, 10.000 e 20.000 em USD), painel, avisos e fila RabbitMQ com pipeline retomável. Usa o motor do 7VID para validar o brief; a orquestração dos passos ainda não está ligada.
 - Modelos de legenda e capa: `engine/configs/presets.json` (6 de cada, os estilos mais usados) com schema próprio (`presets.schema.json`, que reaproveita as definições do brief). O brief escolhe com `subtitles.preset` e `thumbnail_style.preset`; o campo informado vence o modelo, e o modelo vence o padrão.

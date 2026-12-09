@@ -81,8 +81,8 @@ async def checkout(body: CheckoutIn, user: User = Depends(current_user)) -> Chec
             "client_reference_id": user.id,
             "customer_email": user.email,
             "metadata": {"user_id": user.id, "credits": str(body.package)},
-            "success_url": f"{cfg.frontend_url}/credits?checkout=success",
-            "cancel_url": f"{cfg.frontend_url}/credits?checkout=cancel",
+            "success_url": f"{cfg.frontend_url}/app/credits?checkout=success",
+            "cancel_url": f"{cfg.frontend_url}/app/credits?checkout=cancel",
             "locale": "auto",
         }
     )

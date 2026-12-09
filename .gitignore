@@ -35,3 +35,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# --- 7Vid Studio (Node) ---
+node_modules/
+dist/
+*.tsbuildinfo

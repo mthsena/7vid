@@ -1,8 +1,10 @@
 # 7VID completo: `docker compose up --build`
-#   API (7Vid Server)  http://localhost:8000   (documentação em /docs)
+#   Studio (frontend)  http://localhost:8080   (a API responde no mesmo endereço, em /api)
+#   API (7Vid Server)  http://localhost:8000   (documentação em /docs; só nesta máquina)
 #   RabbitMQ (painel)  http://localhost:15672  (guest / guest)
 # Configuração: copie src/backend/.env.example para src/backend/.env e preencha (Google, Stripe...).
-# O 7Vid Studio (frontend, src/frontend) entra aqui como serviço `studio` quando for criado.
+# Login Google no Studio: STUDIO_GOOGLE_CLIENT_ID no .env da raiz (o mesmo ID de SEVENVID_GOOGLE_CLIENT_IDS).
+# Navegador de telas e modo demonstração: ligados por padrão (STUDIO_DEMO=toggle); em produção use STUDIO_DEMO=.
 
 x-server: &server
   build:
@@ -16,6 +18,8 @@ x-server: &server
     SEVENVID_DATABASE_URL: postgresql+asyncpg://sevenvid:sevenvid@postgres:5432/sevenvid
     SEVENVID_RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
     SEVENVID_DATA_DIR: /srv/server-data
+    SEVENVID_FRONTEND_URL: http://localhost:8080
+    SEVENVID_CORS_ORIGINS: '["http://localhost:8080"]'
   volumes:
     - server-data:/srv/server-data
   restart: unless-stopped
@@ -55,7 +59,11 @@ services:
 
   api:
     <<: *server
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      <<: *server-env
+      # O IP real do cliente (controle de abuso) chega pelo nginx do Studio; a porta 8000 só abre nesta máquina.
+      FORWARDED_ALLOW_IPS: "*"
     depends_on:
       migrate: {condition: service_completed_successfully}
       rabbitmq: {condition: service_healthy}
@@ -70,6 +78,18 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       rabbitmq: {condition: service_healthy}
+
+  studio:
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${STUDIO_GOOGLE_CLIENT_ID:-}
+        VITE_DEMO: ${STUDIO_DEMO-toggle}
+    image: seven-vid-studio
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
 
 volumes:
   postgres:
